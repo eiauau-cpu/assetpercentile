@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>純金融資産 上位何％チェッカー</title>
+    <style>
+      :root {
+        color: #17202a;
+        background: #f7faf9;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        background: #f7faf9;
+      }
+
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 16px 40px;
+      }
+
+      header {
+        display: grid;
+        gap: 12px;
+        padding: 8px 0;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        color: #0f172a;
+        font-size: clamp(30px, 7vw, 44px);
+        line-height: 1.15;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        color: #0f172a;
+        font-size: 18px;
+      }
+
+      input,
+      select {
+        font: inherit;
+      }
+
+      .eyebrow {
+        color: #0f766e;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .lead {
+        max-width: 760px;
+        color: #334155;
+        line-height: 1.8;
+      }
+
+      .stack {
+        display: grid;
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .two-col {
+        display: grid;
+        gap: 24px;
+      }
+
+      .card {
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      select,
+      input {
+        width: 100%;
+        height: 48px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        outline: none;
+        background: white;
+        color: #0f172a;
+        padding: 0 12px;
+        font-size: 16px;
+      }
+
+      select:focus,
+      input:focus {
+        border-color: #0f766e;
+        box-shadow: 0 0 0 3px #ccfbf1;
+      }
+
+      .amount-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 48px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        padding: 0 12px;
+      }
+
+      .amount-box:focus-within {
+        border-color: #0f766e;
+        box-shadow: 0 0 0 3px #ccfbf1;
+      }
+
+      .amount-box input {
+        height: auto;
+        border: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .unit {
+        flex: 0 0 auto;
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .sample-note {
+        margin-top: 16px;
+        border-radius: 6px;
+        background: #fffbeb;
+        color: #78350f;
+        padding: 10px 12px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .result-head {
+        background: #0f766e;
+        color: white;
+        padding: 18px 20px;
+      }
+
+      .result-head small {
+        display: block;
+        opacity: 0.9;
+        font-weight: 800;
+      }
+
+      .big-number {
+        display: block;
+        margin-top: 4px;
+        font-size: 42px;
+        font-weight: 900;
+        line-height: 1.1;
+        letter-spacing: 0;
+      }
+
+      .result-body {
+        display: grid;
+        gap: 18px;
+        padding: 20px;
+      }
+
+      .mini-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr;
+      }
+
+      .info,
+      .method,
+      .sensitivity-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 12px;
+      }
+
+      .info small,
+      .sensitivity-card small {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .info strong,
+      .sensitivity-card strong {
+        display: block;
+        margin-top: 4px;
+        color: #0f172a;
+        line-height: 1.5;
+      }
+
+      .method {
+        background: #f8fafc;
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .sensitivity {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 1fr;
+        margin-top: 12px;
+      }
+
+      .reference {
+        display: grid;
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .row-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      .row-head strong {
+        color: #1e293b;
+      }
+
+      .row-head span {
+        color: #475569;
+        font-weight: 700;
+        text-align: right;
+      }
+
+      .bar {
+        height: 8px;
+        margin-top: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #f1f5f9;
+      }
+
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: #14b8a6;
+      }
+
+      .prefecture-note {
+        border-radius: 6px;
+        background: #eff6ff;
+        color: #1e3a8a;
+        padding: 10px 12px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      ul {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0 0;
+        padding-left: 20px;
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .section-title {
+        margin-top: 18px;
+      }
+
+      .section-title:first-child {
+        margin-top: 0;
+      }
+
+      @media (min-width: 680px) {
+        .form-grid,
+        .mini-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .sensitivity {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (min-width: 960px) {
+        .two-col {
+          grid-template-columns: 0.95fr 1.05fr;
+          align-items: start;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">公式統計データ版・完全オフライン</p>
+        <h1>純金融資産 上位何％チェッカー</h1>
+        <p class="lead">
+          日本の統計をもとに、あなたの純金融資産が選択カテゴリ内で上位何％程度に相当するかを概算します。
+        </p>
+      </header>
+
+      <div class="stack">
+        <div class="two-col">
+          <section class="card panel" aria-label="入力パネル">
+            <div class="form-grid">
+              <label>
+                地域
+                <select id="prefecture"></select>
+              </label>
+
+              <label>
+                年代
+                <select id="ageGroup"></select>
+              </label>
+
+              <label>
+                世帯タイプ
+                <select id="householdType"></select>
+              </label>
+
+              <label>
+                純金融資産
+                <span class="amount-box">
+                  <input id="amount" inputmode="numeric" min="0" placeholder="例：10500" type="number" value="10500" />
+                  <span class="unit">万円</span>
+                </span>
+              </label>
+            </div>
+            <p class="sample-note">J-FLEC 2024年調査と総務省 2019年全国家計構造調査をもとにした実データ版です。無回答は除外し、分布は100%に正規化して推定します。</p>
+          </section>
+
+          <section class="card" aria-label="結果カード">
+            <div class="result-head">
+              <small>概算順位</small>
+              <span class="big-number" id="mainPercent">-</span>
+              <span>程度</span>
+            </div>
+            <div class="result-body">
+              <div class="mini-grid" id="summary"></div>
+              <div class="method" id="method"></div>
+              <div>
+                <h2>感度分析</h2>
+                <div class="sensitivity" id="sensitivity"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card panel" aria-label="参考ライン">
+          <h2>参考ライン</h2>
+          <div class="reference" id="reference"></div>
+        </section>
+
+        <section class="card panel" aria-label="注意書きと出所">
+          <p class="prefecture-note" id="prefectureNote" hidden>
+            都道府県別の値は、全国の資産分布を都道府県別の純金融資産倍率（47都道府県平均=1）で補正した概算です。都道府県×年代別の厳密な分布ではありません。
+          </p>
+
+          <h2 class="section-title">注意書き</h2>
+          <ul>
+            <li>この結果は公表統計に基づく概算であり、個人の厳密な順位ではありません。</li>
+            <li>3,000万円以上の領域はパレート分布によるフェルミ推定です。</li>
+            <li>都道府県別は全国分布を、2019年全国家計構造調査の都道府県別純金融資産倍率（47都道府県平均=1）で補正した推計です。</li>
+            <li>金融資産を保有していない世帯の扱いにより結果が変わる可能性があります。</li>
+          </ul>
+
+          <h2 class="section-title">出所</h2>
+          <ul>
+            <li>J-FLEC「家計の金融行動に関する世論調査 2024年」各種分類別データ</li>
+            <li>総務省「2019年全国家計構造調査」家計資産・負債に関する結果</li>
+            <li>J-FLECの年齢対象は20歳以上80歳未満のため、「70代以上」は70歳代データで近似</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      "use strict";
+
+      const householdTypeLabels = {
+        single: "単身世帯",
+        twoOrMore: "二人以上世帯",
+      };
+
+      const ageGroupLabels = {
+        all: "全世代",
+        "20s": "20代",
+        "30s": "30代",
+        "40s": "40代",
+        "50s": "50代",
+        "60s": "60代",
+        "70plus": "70代以上",
+      };
+
+const nationalDistribution = {
+        "twoOrMore_all": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 33.1
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 6.5
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 5.0
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 7.0
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 6.2
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 6.1
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 8.5
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 4.7
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 6.5
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 12.2
+                }
+        ],
+        "twoOrMore_20s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 46.2
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 11.1
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 5.3
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 10.5
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 5.8
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 4.1
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 5.8
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 0.6
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 0.0
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 2.3
+                }
+        ],
+        "twoOrMore_30s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 37.6
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 11.3
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 7.6
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 8.0
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 6.2
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 7.3
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 7.9
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 3.5
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 4.2
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 2.8
+                }
+        ],
+        "twoOrMore_40s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 36.9
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 6.2
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 6.1
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 7.9
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 7.7
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 6.4
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 8.2
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 3.8
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 5.5
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 6.5
+                }
+        ],
+        "twoOrMore_50s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 37.9
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 5.9
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 5.1
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 6.9
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 6.3
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 5.8
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 7.6
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 3.8
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 6.3
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 10.7
+                }
+        ],
+        "twoOrMore_60s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 27.0
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 5.3
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 3.7
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 6.2
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 6.3
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 5.3
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 8.9
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 5.8
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 8.0
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 20.0
+                }
+        ],
+        "twoOrMore_70plus": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 26.2
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 4.9
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 3.4
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 6.0
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 4.9
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 6.4
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 10.2
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 6.6
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 8.9
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 19.0
+                }
+        ],
+        "single_all": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 47.0
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 6.9
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 4.4
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 6.4
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 5.4
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 5.2
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 5.8
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 2.6
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 3.8
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 9.3
+                }
+        ],
+        "single_20s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 62.9
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 9.5
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 4.9
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 7.2
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 4.6
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 4.0
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 2.4
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 0.4
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 0.4
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 0.0
+                }
+        ],
+        "single_30s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 48.7
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 8.3
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 5.8
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 7.7
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 6.1
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 8.0
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 4.3
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 2.5
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 2.8
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 3.1
+                }
+        ],
+        "single_40s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 48.7
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 7.7
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 5.2
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 5.2
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 4.9
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 4.6
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 5.9
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 2.8
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 3.7
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 8.6
+                }
+        ],
+        "single_50s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 53.3
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 4.1
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 2.7
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 5.7
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 3.3
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 3.8
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 5.5
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 3.3
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 3.8
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 11.2
+                }
+        ],
+        "single_60s": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 36.6
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 5.6
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 3.0
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 6.1
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 5.8
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 5.1
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 8.2
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 2.6
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 6.1
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 16.8
+                }
+        ],
+        "single_70plus": [
+                {
+                        "lower": 0,
+                        "upper": 100,
+                        "share": 32.1
+                },
+                {
+                        "lower": 100,
+                        "upper": 200,
+                        "share": 5.7
+                },
+                {
+                        "lower": 200,
+                        "upper": 300,
+                        "share": 4.9
+                },
+                {
+                        "lower": 300,
+                        "upper": 500,
+                        "share": 6.1
+                },
+                {
+                        "lower": 500,
+                        "upper": 700,
+                        "share": 7.3
+                },
+                {
+                        "lower": 700,
+                        "upper": 1000,
+                        "share": 5.9
+                },
+                {
+                        "lower": 1000,
+                        "upper": 1500,
+                        "share": 8.9
+                },
+                {
+                        "lower": 1500,
+                        "upper": 2000,
+                        "share": 4.7
+                },
+                {
+                        "lower": 2000,
+                        "upper": 3000,
+                        "share": 6.1
+                },
+                {
+                        "lower": 3000,
+                        "upper": null,
+                        "share": 15.9
+                }
+        ]
+};
+
+      const prefectureFactors = {
+        "全国": 1.0,
+        "北海道": 0.696,
+        "青森県": 0.543,
+        "岩手県": 0.898,
+        "宮城県": 0.946,
+        "秋田県": 0.832,
+        "山形県": 0.886,
+        "福島県": 0.918,
+        "茨城県": 1.069,
+        "栃木県": 0.982,
+        "群馬県": 0.92,
+        "埼玉県": 1.011,
+        "千葉県": 1.13,
+        "東京都": 1.022,
+        "神奈川県": 1.161,
+        "新潟県": 1.001,
+        "富山県": 1.461,
+        "石川県": 1.159,
+        "福井県": 1.258,
+        "山梨県": 0.984,
+        "長野県": 1.013,
+        "岐阜県": 1.306,
+        "静岡県": 1.108,
+        "愛知県": 1.302,
+        "三重県": 1.079,
+        "滋賀県": 1.212,
+        "京都府": 1.168,
+        "大阪府": 1.025,
+        "兵庫県": 1.314,
+        "奈良県": 1.448,
+        "和歌山県": 1.153,
+        "鳥取県": 1.057,
+        "島根県": 1.117,
+        "岡山県": 0.985,
+        "広島県": 1.078,
+        "山口県": 1.066,
+        "徳島県": 1.252,
+        "香川県": 1.307,
+        "愛媛県": 0.929,
+        "高知県": 0.955,
+        "福岡県": 0.793,
+        "佐賀県": 0.708,
+        "長崎県": 0.808,
+        "熊本県": 0.678,
+        "大分県": 0.73,
+        "宮崎県": 0.621,
+        "鹿児島県": 0.562,
+        "沖縄県": 0.349
+};
+
+      const DEFAULT_ALPHA = 1.5;
+      const sensitivityAlphas = [1.2, 1.5, 1.8];
+      const referenceAmounts = [1000, 3000, 5000, 10000, 20000, 50000];
+
+      const element = (id) => document.getElementById(id);
+
+      function setOptions(selectId, entries) {
+        element(selectId).innerHTML = entries
+          .map(([value, label]) => `<option value="${value}">${label}</option>`)
+          .join("");
+      }
+
+      function normalizeBrackets(brackets) {
+        const totalShare = brackets.reduce((sum, bracket) => sum + Math.max(0, bracket.share), 0);
+        if (totalShare <= 0) return brackets;
+
+        return brackets.map((bracket) => ({
+          ...bracket,
+          share: (Math.max(0, bracket.share) / totalShare) * 100,
+        }));
+      }
+
+      function adjustBracketsByFactor(brackets, factor) {
+        return brackets.map((bracket) => ({
+          ...bracket,
+          lower: bracket.lower * factor,
+          upper: bracket.upper === null ? null : bracket.upper * factor,
+        }));
+      }
+
+      function estimateUpperPercent(amountManYen, brackets, alpha) {
+        const normalizedBrackets = normalizeBrackets(brackets);
+        const topBracket = normalizedBrackets.find((bracket) => bracket.upper === null);
+
+        if (!Number.isFinite(amountManYen) || amountManYen <= 0 || !topBracket) {
+          return {
+            upperPercent: null,
+            isPareto: false,
+            topBracketLower: topBracket ? topBracket.lower : 0,
+          };
+        }
+
+        for (let index = 0; index < normalizedBrackets.length; index += 1) {
+          const bracket = normalizedBrackets[index];
+
+          if (bracket.upper === null && amountManYen >= bracket.lower) {
+            // 最上位の開放階級はパレート分布で外挿する。
+            return {
+              upperPercent: bracket.share * Math.pow(bracket.lower / amountManYen, alpha),
+              isPareto: true,
+              topBracketLower: bracket.lower,
+            };
+          }
+
+          if (bracket.upper !== null && amountManYen >= bracket.lower && amountManYen < bracket.upper) {
+            const aboveShare = normalizedBrackets
+              .slice(index + 1)
+              .reduce((sum, higherBracket) => sum + higherBracket.share, 0);
+            const bracketWidth = bracket.upper - bracket.lower;
+            const position = bracketWidth > 0 ? (amountManYen - bracket.lower) / bracketWidth : 0;
+            const withinBracketAbove = bracket.share * Math.max(0, Math.min(1, 1 - position));
+
+            return {
+              upperPercent: aboveShare + withinBracketAbove,
+              isPareto: false,
+              topBracketLower: topBracket.lower,
+            };
+          }
+        }
+
+        return {
+          upperPercent: amountManYen < normalizedBrackets[0].lower ? 100 : null,
+          isPareto: false,
+          topBracketLower: topBracket.lower,
+        };
+      }
+
+      function formatManYen(amount) {
+        if (!Number.isFinite(amount)) return "-";
+        if (amount >= 10000) {
+          const oku = amount / 10000;
+          return `${oku % 1 === 0 ? oku.toFixed(0) : oku.toFixed(1)}億円`;
+        }
+        return `${Math.round(amount).toLocaleString("ja-JP")}万円`;
+      }
+
+      function formatUpperPercent(percent) {
+        if (percent === null || !Number.isFinite(percent)) return "計算できません";
+        if (percent < 0.01) return "0.01%未満";
+        if (percent >= 10) return `${percent.toFixed(1)}%`;
+        if (percent >= 1) return `${percent.toFixed(2)}%`;
+        return `${percent.toFixed(3)}%`;
+      }
+
+      function formatRankIn100(percent) {
+        if (percent === null || !Number.isFinite(percent)) return "-";
+        if (percent < 1) return "100人中1位未満";
+        return `100人中おおむね${Math.max(1, Math.ceil(percent))}位以内`;
+      }
+
+      function formatRankIn10000(percent) {
+        if (percent === null || !Number.isFinite(percent)) return "-";
+        return `1万人中おおむね${Math.max(1, Math.ceil((percent / 100) * 10000)).toLocaleString("ja-JP")}位程度`;
+      }
+
+      function infoBlock(label, value) {
+        return `<div class="info"><small>${label}</small><strong>${value}</strong></div>`;
+      }
+
+      function currentState() {
+        const prefecture = element("prefecture").value;
+        const ageGroup = element("ageGroup").value;
+        const householdType = element("householdType").value;
+        const amountManYen = Number(element("amount").value);
+        const distributionKey = `${householdType}_${ageGroup}`;
+        const brackets = adjustBracketsByFactor(
+          nationalDistribution[distributionKey],
+          prefectureFactors[prefecture],
+        );
+
+        return { prefecture, ageGroup, householdType, amountManYen, brackets };
+      }
+
+      function renderResult() {
+        const { prefecture, ageGroup, householdType, amountManYen, brackets } = currentState();
+        const result = estimateUpperPercent(amountManYen, brackets, DEFAULT_ALPHA);
+        const comparisonTarget = `${prefecture} / ${ageGroupLabels[ageGroup]} / ${householdTypeLabels[householdType]}`;
+
+        element("mainPercent").textContent = formatUpperPercent(result.upperPercent);
+        element("summary").innerHTML =
+          infoBlock("入力額", formatManYen(amountManYen)) +
+          infoBlock("比較対象", comparisonTarget) +
+          infoBlock("100人中", formatRankIn100(result.upperPercent)) +
+          infoBlock("1万人中", formatRankIn10000(result.upperPercent));
+
+        element("method").textContent =
+          "J-FLEC 2024年「家計の金融行動に関する世論調査」の年代別・世帯タイプ別の金融資産階級分布を基準に、無回答を除外して正規化し、階級内は線形補間で推定しています。" +
+          (result.isPareto
+            ? ` 3,000万円以上はフェルミ推定として、パレート分布で外挿しています。補正後の最上位階級下限は${formatManYen(result.topBracketLower)}です。`
+            : " 入力額は最上位階級未満のため、階級分布内の補間結果です。");
+
+        element("sensitivity").innerHTML = sensitivityAlphas
+          .map((alpha) => {
+            const estimate = estimateUpperPercent(amountManYen, brackets, alpha);
+            return `<div class="sensitivity-card"><small>α=${alpha.toFixed(1)}</small><strong>上位 ${formatUpperPercent(estimate.upperPercent)}</strong></div>`;
+          })
+          .join("");
+
+        const referenceRows = referenceAmounts.map((amount) => ({
+          amount,
+          upperPercent: estimateUpperPercent(amount, brackets, DEFAULT_ALPHA).upperPercent,
+        }));
+        const maxPercent = Math.max(1, ...referenceRows.map((row) => row.upperPercent || 0));
+
+        element("reference").innerHTML = referenceRows
+          .map((row) => {
+            const width = Math.max(3, ((row.upperPercent || 0) / maxPercent) * 100);
+            return `
+              <div>
+                <div class="row-head">
+                  <strong>${formatManYen(row.amount)}</strong>
+                  <span>上位 ${formatUpperPercent(row.upperPercent)} / ${formatRankIn10000(row.upperPercent)}</span>
+                </div>
+                <div class="bar"><i style="width:${width}%"></i></div>
+              </div>
+            `;
+          })
+          .join("");
+
+        element("prefectureNote").hidden = prefecture === "全国";
+      }
+
+      function initialize() {
+        setOptions(
+          "prefecture",
+          Object.keys(prefectureFactors).map((prefecture) => [prefecture, prefecture]),
+        );
+        setOptions("ageGroup", Object.entries(ageGroupLabels));
+        setOptions("householdType", Object.entries(householdTypeLabels));
+
+        ["prefecture", "ageGroup", "householdType", "amount"].forEach((id) => {
+          element(id).addEventListener("input", renderResult);
+          element(id).addEventListener("change", renderResult);
+        });
+
+        renderResult();
+      }
+
+      initialize();
+    </script>
+  </body>
+</html>
